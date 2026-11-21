@@ -24,7 +24,9 @@ Stars earn coins, and coins buy play time on BrainPlay (games.ankityagi.online).
 - **Spending:** the 🪙 pill in the header, or the coin bar on the home screen, opens *Get play time*.
   He picks minutes, confirms, and the coins come off. Each spend is saved on the device and in the
   log at `players/p1/spends/YYYY/MM/<time>.json` (coins, minutes, code, day).
-- **Balance** = coins from stars − coins spent (this device's spends plus the log's).
+- **Balance** = coins from stars + bonus coins − coins spent (this device's spends plus the log's).
+- **Bonus coins:** one-time gifts listed in `BONUSES` near the top of the coins code in `js/app.js`
+  (by player code, each with an id, coins and a note). They count on every device and show on the coins page.
 - **Code:** he gets a 6-character code such as `K7Q-2MX` to type into BrainPlay. It works only on
   the day it was made, and BrainPlay accepts each code once.
 

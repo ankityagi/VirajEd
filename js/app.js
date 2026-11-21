@@ -147,7 +147,12 @@
   const allStars = () => Object.values(state.topics).reduce((s, p) => s + Object.values(p.stars || {}).reduce((a, b) => a + (+b || 0), 0), 0);
   const earned = () => player ? Math.floor(allStars() / rateOf(player.id).starsPerCoin) : 0;
   const spentCoins = () => player ? spendsOf(player.id).reduce((s, x) => s + (+x.coins || 0), 0) : 0;
-  const balance = () => Math.max(0, earned() - spentCoins());
+  // one-time bonus coins a parent gave, by player. Each entry counts once, on every device,
+  // because it lives in the site code rather than in one browser.
+  const BONUSES = { p1: [{ id: '2026-11-21-dad', coins: 20, note: 'a bonus from Dad' }] };
+  const bonusesOf = pid => BONUSES[pid] || [];
+  const bonusCoins = () => player ? bonusesOf(player.id).reduce((s, x) => s + (+x.coins || 0), 0) : 0;
+  const balance = () => Math.max(0, earned() + bonusCoins() - spentCoins());
   // what a kid can buy: n coins → n × minutesPerCoin minutes, up to 80 (the most a code holds)
   const playOptions = () => { const m = rateOf(player.id).minutesPerCoin; return [1, 2, 3, 4, 6, 8, 12, 16].filter(n => n * m <= 80 && (n * m) % 5 === 0).map(n => ({ coins: n, minutes: n * m })); };
   const stampId = now => now.toISOString().replace(/[:.]/g, '-') + '-' + Math.random().toString(36).slice(2, 6);
@@ -205,6 +210,7 @@
             <p class="eyebrow">${player.name}'s coins</p>
             <h1><span aria-hidden="true">🪙</span> ${bal} coin${bal === 1 ? '' : 's'}</h1>
             <p class="lede">That's up to <b>${bal * r.minutesPerCoin} minutes</b> on BrainPlay.</p>
+            ${bonusesOf(player.id).map(b => `<p class="lede"><span aria-hidden="true">🎁</span> Includes ${b.coins} coins, ${b.note}!</p>`).join('')}
           </div>
           ${open(fresh ? '' : 'primary')}
         </section>
