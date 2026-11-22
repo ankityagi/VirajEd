@@ -127,3 +127,6 @@ window.VQSync = (function () {
 
   return { config, setConfig, test, enqueue, flush, sessions, files, pending: () => queue().length, lastLog: () => read(K_LOG, null), DEFAULT_REPO };
 })();
+
+// when the internet comes back (after a flight), send anything that was waiting
+window.addEventListener('online', () => window.VQSync.flush());

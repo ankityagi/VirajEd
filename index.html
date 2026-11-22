@@ -31,5 +31,11 @@
 <script src="js/playcode.js"></script>
 <script src="js/report.js"></script>
 <script src="js/app.js"></script>
+<script>
+/* save this site for offline play (flights): see sw.js */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* offline support is a bonus */ }); });
+}
+</script>
 </body>
 </html>
