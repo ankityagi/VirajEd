@@ -5,9 +5,9 @@
      after a short wait.
    - Google Fonts are saved the first time they load; without them the site uses a plain font.
    - Progress uploads (GitHub) are never touched here: they wait in the site's own queue. */
-const CACHE = 'viraj-offline-v1';
+const CACHE = 'viraj-offline-v2';
 const FONTS = 'viraj-fonts';
-const FILES = ["/", "/index.html", "/admin.html", "/css/style.css", "/css/admin.css", "/js/app.js", "/js/draw.js", "/js/sync.js", "/js/playcode.js", "/js/report.js", "/js/admin.js", "/js/topics/angles.js", "/js/topics/patterns.js", "/js/topics/measurement.js", "/js/topics/time-money.js", "/js/topics/graphs.js", "/js/topics/fractions.js", "/js/topics/multiply.js"];
+const FILES = ["/", "/index.html", "/admin.html", "/css/style.css", "/css/admin.css", "/js/app.js", "/js/draw.js", "/js/sync.js", "/js/tokenqr.js", "/js/vendor/jsQR.js", "/js/vendor/qrcode.js", "/js/playcode.js", "/js/report.js", "/js/admin.js", "/js/topics/angles.js", "/js/topics/patterns.js", "/js/topics/measurement.js", "/js/topics/time-money.js", "/js/topics/graphs.js", "/js/topics/fractions.js", "/js/topics/multiply.js"];
 const NET_WAIT_MS = 3000;
 let slowUntil = 0; // after the site fails to answer, use saved copies straight away for a short while
 

@@ -620,6 +620,7 @@
         msg.className = 'pin-msg ' + (r.ok ? 'good' : 'bad');
         if (r.ok) { const f = await VQSync.flush(); if (f.sent) msg.textContent += ` Uploaded ${f.sent} level(s).`; }
       });
+      if (window.TokenQR) TokenQR.attach(app.querySelector('#s-token'), { savedToken: c.token, btnClass: 'btn', onToken: t => { app.querySelector('#s-token').value = t; app.querySelector('#s-save').click(); } });
       app.querySelector('#s-flush').addEventListener('click', async () => {
         msg.textContent = 'Uploading…';
         const f = await VQSync.flush();
