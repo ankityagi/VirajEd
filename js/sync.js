@@ -122,10 +122,19 @@ window.VQSync = (function () {
     if (!write(K_CACHE, cache)) { /* storage full: still return what we have */ }
     return paths.map(p => cache[p]).filter(Boolean);
   }
+  /* Dec 2026: division moved out of Big Multiplication into Long Division. A session saved
+     before that for Big Multiplication level 6, 7 or 8 (matched by its level title too, so
+     the new multiplication levels at those numbers are never touched) is read as the same
+     level of Long Division. The files themselves are never changed. */
+  const MOVED = { 'multiply|6|Divide It': ['divide', 1], 'multiply|7|Remainders': ['divide', 2], 'multiply|8|Leftovers': ['divide', 3] };
+  function remap(s) {
+    const m = s && MOVED[`${s.topic}|${s.level}|${s.levelTitle}`];
+    return m ? Object.assign({}, s, { topic: m[0], level: m[1], movedFrom: `${s.topic} L${s.level}` }) : s;
+  }
   // All session files for a player, newest last.
-  const sessions = player => files(`players/${player}/sessions/`);
+  const sessions = async player => (await files(`players/${player}/sessions/`)).map(remap);
 
-  return { config, setConfig, test, enqueue, flush, sessions, files, pending: () => queue().length, lastLog: () => read(K_LOG, null), DEFAULT_REPO };
+  return { config, setConfig, test, enqueue, flush, sessions, files, remap, pending: () => queue().length, lastLog: () => read(K_LOG, null), DEFAULT_REPO };
 })();
 
 // when the internet comes back (after a flight), send anything that was waiting

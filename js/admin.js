@@ -335,7 +335,7 @@
 
   async function load() {
     root.querySelector('#refresh') && (root.querySelector('#refresh').textContent = 'Loading…');
-    const local = lsGet('vq.sessions.' + PLAYER.id, []);
+    const local = lsGet('vq.sessions.' + PLAYER.id, []).map(VQSync.remap);
     let remote = [];
     try { remote = await VQSync.sessions(PLAYER.id); SOURCE = `Loaded ${remote.length} level plays from the online log.`; }
     catch (e) { SOURCE = "Couldn't reach the online log just now; showing this device only."; }

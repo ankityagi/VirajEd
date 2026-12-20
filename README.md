@@ -16,7 +16,10 @@ A small practice site for Viraj. Each tile on the home screen is one topic. Each
 
 Stars earn coins, and coins buy play time on BrainPlay (games.ankityagi.online).
 
-- **Earning:** each level's best stars count once (replaying a level earns nothing new). A parent
+- **Earning:** each level's best stars count once. Replaying a level earns coins only when it beats
+  that level's best (1 star → 3 stars earns the 2 new stars); the same stars again earn nothing.
+  XP (+10 per right answer, +5 with a hint) is a score only and never turns into coins. The coins
+  page shows these rules to him in kid words ("How to earn coins"), using the rate set below. A parent
   sets the rate under *Parent → Settings → Coins for play time*: stars for 1 coin (1 to 10) and
   minutes of play for 1 coin (5, 10, 15 or 20). Defaults: 1 star = 1 coin = 5 minutes.
   The rate is saved on the device and as a file in the progress log
@@ -91,7 +94,7 @@ It shows:
 - **What stands out**: plain-English highlights (levels cleared after many tries, perfect
   levels, his most common slip with an example, mix-ups, levels he quits a lot, slowest type)
 - minutes practised and percent correct per day
-- a **quest map** of all 70 levels: stars, tried-but-not-cleared, not tried (hover for tries)
+- a **quest map** of every level: stars, tried-but-not-cleared, not tried (hover for tries)
 - **speed vs accuracy** for every question type, with the ones that need work highlighted
 - **work on next**: weakest question types with an example wrong answer
 - **mistake patterns**: wrong answers grouped into numbers written side by side
@@ -128,7 +131,8 @@ js/topics/measurement.js   Measurement & Area: 10 levels of question generators
 js/topics/time-money.js    Time & Money: 10 levels (elapsed time, schedules, coins, change)
 js/topics/graphs.js        Graphs & Line Plots: 10 levels (bar/picture graphs, tables, fraction line plots)
 js/topics/fractions.js     Fractions: 10 levels (equivalent, compare, add/subtract, mixed numbers, ×, tenths/hundredths)
-js/topics/multiply.js      Big Multiplication: 10 levels (×10s, area model, 2-digit × 2-digit, long division, remainders)
+js/topics/multiply.js      Big Multiplication: 10 levels, multiplication only (×10s, area model, 2-digit × 2-digit, zeros, partial products, word problems)
+js/topics/divide.js        Long Division: 10 levels (÷ 1-digit, remainders and what they mean, zeros in the quotient, estimating, checking, ÷ tens and 2-digit)
 js/topics/angles.js        Angles & Lines: 10 levels (angle types, lines/rays, protractor, turns, missing angles, triangles)
 js/topics/patterns.js      Patterns & Rules: 10 levels (sequences, in/out tables, times as many, solve for n, word problems)
 js/playcode.js             play-time codes: make and check (shared with BrainPlay)

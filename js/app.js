@@ -16,7 +16,7 @@
   ];
   const COMING = [
     { id: 'fractions', area: 'nbt', name: 'Fractions', blurb: 'Equivalent fractions, comparing, adding.', icon: 'pie' },
-    { id: 'multiply', area: 'nbt', name: 'Big Multiplication', blurb: 'Multi-digit times and long division.', icon: 'times' },
+    { id: 'multiply', area: 'nbt', name: 'Big Multiplication', blurb: 'Multi-digit times: tens, area model, 2-digit × 2-digit.', icon: 'times' },
     { id: 'decimals', area: 'nbt', name: 'Decimals', blurb: 'Tenths, hundredths and money.', icon: 'dot' },
     { id: 'patterns', area: 'oa', name: 'Patterns & Rules', blurb: 'Number patterns and input/output tables.', icon: 'pattern' },
     { id: 'factors', area: 'oa', name: 'Factors & Multiples', blurb: 'Primes, factor pairs and multi-step word problems.', icon: 'times' },
@@ -29,6 +29,7 @@
     ruler: '<rect x="4" y="14" width="40" height="18" rx="2"/><path d="M10 14v7M16 14v4M22 14v7M28 14v4M34 14v7M40 14v4"/>',
     pie: '<circle cx="24" cy="24" r="17"/><path d="M24 24V7M24 24l14.7 8.5"/>',
     times: '<path d="M12 12l24 24M36 12L12 36"/>',
+    divide: '<path d="M10 24h28"/><circle cx="24" cy="13" r="3"/><circle cx="24" cy="35" r="3"/>',
     angle: '<path d="M8 40h32M8 40L34 12"/><path d="M20 40a12 12 0 0 0-3.5-8.5"/>',
     dot: '<rect x="6" y="12" width="14" height="24" rx="3"/><rect x="28" y="12" width="14" height="24" rx="3"/><circle cx="24" cy="34" r="1.8"/>',
     clock: '<circle cx="24" cy="24" r="17"/><path d="M24 13v11l7 5"/>',
@@ -52,7 +53,26 @@
     const s = lsGet(stateKey(id), null);
     const st = s && s.topics ? s : { xp: 0, topics: {} };
     if (st.pinHash) { if (!pins().parent) setPin('parent', st.pinHash); delete st.pinHash; } // parent PIN used to live here
+    if (moveDivision(st)) lsSet(stateKey(id), st);
     return st;
+  }
+  /* Dec 2026: the division levels left Big Multiplication for their own topic, Long Division.
+     Old Big Multiplication levels 6, 7, 8 (Divide It, Remainders, Leftovers) are Long Division
+     levels 1, 2, 3 now, so their stars move with them. The total number of stars, and so the
+     coins, stays the same. Session files from the log are moved the same way (VQSync.remap).
+     Runs once per saved state; returns true if it changed anything. */
+  function moveDivision(st) {
+    if (st.moved && st.moved.division) return false;
+    const m = st.topics.multiply;
+    if (m && m.stars) {
+      const d = (st.topics.divide = st.topics.divide || { stars: {} });
+      [5, 6, 7].forEach((from, to) => {
+        if (m.stars[from]) d.stars[to] = Math.max(d.stars[to] || 0, m.stars[from]);
+        delete m.stars[from];
+      });
+    }
+    st.moved = Object.assign({}, st.moved, { division: true });
+    return true;
   }
   let state = { xp: 0, topics: {} };
   function save() { if (player) lsSet(stateKey(player.id), state); }
@@ -189,13 +209,29 @@
     } catch (e) { /* offline: keep what this device has */ }
   }
 
+  // the rules for earning coins, in kid words, using the rate a parent set
+  function coinRules(r) {
+    const per = r.starsPerCoin === 1 ? '<b>1 star = 1 coin</b>' : `<b>${r.starsPerCoin} stars = 1 coin</b>`;
+    const most = r.starsPerCoin === 1 ? '3 coins' : `3 stars (${r.starsPerCoin} stars make a coin)`;
+    return `<section class="panel rules" aria-labelledby="rules-h">
+        <h2 id="rules-h" class="area-h">How to earn coins</h2>
+        <ol>
+          <li><b>Win stars on a level.</b> Get ${PASS} of ${QUESTIONS} right for 1 star, ${SILVER} right for 2 stars, and all ${QUESTIONS} right with no hints for 3 stars.</li>
+          <li><b>Stars turn into coins.</b> ${per}, and <b>1 coin = ${r.minutesPerCoin} minutes</b> of BrainPlay.</li>
+          <li><b>Each level counts once.</b> A level can give you at most ${most}. Only your best try counts.</li>
+          <li><b>Playing a level again</b> earns coins only if you beat your best. If you had 1 star and now get 3, you earn 2 more stars. Getting the same stars again earns nothing new.</li>
+          <li><b>XP is your score, not coins.</b> You get 10 XP for each right answer (5 if you used a hint). XP shows how much you have practised, but it does not buy play time.</li>
+        </ol>
+        <p class="muted small">Want more coins? Clear new levels, or go back and get 3 stars where you have 1 or 2.</p>
+      </section>`;
+  }
+
   function coinsPage(fresh) {
     if (location.hash !== '#coins') history.replaceState(null, '', '#coins');
     const r = rateOf(player.id), bal = balance(), day = PlayCode.today();
     const mine = spendsOf(player.id).slice().sort((a, b) => (a.at < b.at ? 1 : -1));
     const todays = mine.filter(x => x.day === day), past = mine.filter(x => x.day !== day).slice(0, 8);
     const stars = allStars(), got = earned(), used = spentCoins(), playedMin = mine.reduce((s, x) => s + (+x.minutes || 0), 0);
-    const per = r.starsPerCoin === 1 ? 'Every star you earn is 1 coin' : `Every ${r.starsPerCoin} stars you earn make 1 coin`;
     const open = cls => `<a class="btn ${cls}" href="${BRAINPLAY}" target="_blank" rel="noopener">Open BrainPlay →</a>`;
     const when = x => new Date(x.at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     go(`<nav class="crumbs"><button class="link" id="back">← All quests</button></nav>
@@ -220,7 +256,7 @@
           <div><dt>Coins spent</dt><dd>${used}</dd></div>
           <div><dt>Minutes bought</dt><dd>${playedMin}</dd></div>
         </dl>
-        <p class="lede">${per}, and 1 coin = ${r.minutesPerCoin} minutes. Each level's best stars count once, so beat new levels or get more stars to earn more.</p>
+        ${coinRules(r)}
         <h2 class="area-h">Get play time</h2>
         <div class="playopts">${playOptions().map(o => `<button class="btn${o.coins <= bal ? ' primary' : ''}" data-coins="${o.coins}" ${o.coins <= bal ? '' : 'disabled'}><b>${o.minutes} min</b><small>${o.coins} coin${o.coins === 1 ? '' : 's'}</small></button>`).join('')}</div>
         ${bal < playOptions()[0].coins ? '<p class="lede">Beat a new level or get more stars to earn coins.</p>' : ''}
@@ -284,7 +320,7 @@
           <h1>Hey ${player.name}, ready to level up?</h1>
           <p class="lede">Every quest has 10 levels, and every level has ${QUESTIONS} questions. Get ${PASS} of ${QUESTIONS} right to unlock the next level. Each level is harder than the last.</p>
         </section>
-        <button class="coinbar" id="coinbar"><span class="coinbig" aria-hidden="true">🪙</span><span><b>${balance()} coin${balance() === 1 ? '' : 's'}</b><small>Stars earn coins. Trade them for BrainPlay time.</small></span><span class="tag go">Get play time</span></button>
+        <button class="coinbar" id="coinbar"><span class="coinbig" aria-hidden="true">🪙</span><span><b>${balance()} coin${balance() === 1 ? '' : 's'}</b><small>${rateOf(player.id).starsPerCoin === 1 ? '1 star' : rateOf(player.id).starsPerCoin + ' stars'} = 1 coin = ${rateOf(player.id).minutesPerCoin} min of BrainPlay. Only new stars count. Tap to see how.</small></span><span class="tag go">Get play time</span></button>
         ${sections}`);
     app.querySelector('#coinbar').addEventListener('click', () => coinsPage());
     app.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => map(TOPICS.find(t => t.id === b.dataset.topic))));
@@ -438,8 +474,8 @@
     function results() {
       const stars = run.right === QUESTIONS && run.hints === 0 ? 3 : run.right >= SILVER ? 2 : run.right >= PASS ? 1 : 0;
       const passed = stars > 0;
-      const p = prog(t.id), coinsBefore = earned();
-      const best = Math.max(p.stars[li] || 0, stars);
+      const p = prog(t.id), coinsBefore = earned(), before = p.stars[li] || 0;
+      const best = Math.max(before, stars);
       p.stars[li] = best; save(); showXP();
       const gotCoins = earned() - coinsBefore;
       const saving = record(t, li, run, true, stars);
@@ -455,7 +491,9 @@
             <h1>${title}</h1>
             <div class="bigstars">${starRow(stars)}</div>
             <p class="lede">${msg}</p>
-            ${gotCoins > 0 ? `<p class="coin-note"><span aria-hidden="true">🪙</span> +${gotCoins} coin${gotCoins === 1 ? '' : 's'}! You have ${balance()}. <button class="link" id="tocoins">Get play time</button></p>` : ''}
+            ${gotCoins > 0 ? `<p class="coin-note"><span aria-hidden="true">🪙</span> +${gotCoins} coin${gotCoins === 1 ? '' : 's'}! You have ${balance()}. <button class="link" id="tocoins">Get play time</button></p>`
+              : best > before ? `<p class="coin-note"><span aria-hidden="true">⭐</span> +${best - before} new star${best - before === 1 ? '' : 's'} toward your next coin.</p>`
+              : passed ? `<p class="coin-note">No new coins this time: your best here is already ${before} star${before === 1 ? '' : 's'}. ${before < 3 ? 'Beat it to earn more.' : 'Try a new level to earn more.'}</p>` : ''}
             <div class="actions">
               ${passed && hasNext ? `<button class="btn primary" id="nextlvl">Level ${li + 2}: ${t.levels[li + 1].title} →</button>` : ''}
               <button class="btn ${passed && hasNext ? '' : 'primary'}" id="again">${passed ? 'Play again' : 'Try again'}</button>
@@ -509,7 +547,7 @@
   }
   // sessions on this device plus any already uploaded (e.g. played on another device)
   async function allSessions() {
-    const local = lsGet(sessionsKey(), []);
+    const local = lsGet(sessionsKey(), []).map(VQSync.remap);
     let remote = [], note = '';
     try { remote = await VQSync.sessions(player.id); }
     catch (e) { note = "Couldn't load the online log just now, so this shows this device only."; }

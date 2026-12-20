@@ -1,8 +1,9 @@
 /* Topic: Big Multiplication (Numbers & Operations)
-   Grade 4 standards 4.NBT.5 (up to 4-digit × 1-digit, 2-digit × 2-digit),
-   4.NBT.6 (up to 4-digit ÷ 1-digit with remainders) and 4.OA.3 (what a remainder means).
+   Grade 4 standard 4.NBT.5 (up to 4-digit × 1-digit, 2-digit × 2-digit) and multiplication
+   word problems (4.OA.2, 4.OA.3). Multiplication only: division has its own topic,
+   Long Division (js/topics/divide.js). Levels 6 to 8 were division until Dec 2026.
    Starts with multiplying by tens (above Grade 3 facts); the Boss level reaches Grade 5
-   (3-digit × 2-digit and dividing by a 2-digit number). */
+   (3- and 4-digit × 2-digit). */
 (function () {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -25,6 +26,17 @@
       h += `<tr><th>${x}</th>${bp.map((y, c) => `<td>${hide && hide[0] === r && hide[1] === c ? '<b class="qcell">?</b>' : f(x * y)}</td>`).join('')}</tr>`;
     });
     return { html: h + '</table>', ap, bp };
+  }
+
+  // 2-digit × 2-digit written in columns: line 1 = a × ones digit, line 2 = a × tens, then the total.
+  // hide picks the cell shown as "?": 0 = line 1, 1 = line 2, 2 = the total.
+  function colWork(a, b, hide) {
+    const o = b % 10, t = b - o, q = '<b class="qcell">?</b>';
+    const row = (cls, label, v) => `<tr${cls ? ` class="${cls}"` : ''}><th>${label}</th><td>${v}</td></tr>`;
+    return `<table class="dtable cols">${row('', '', a)}${row('', '×', b)}` +
+      row('rule', `<small>${a} × ${o}</small>`, hide === 0 ? q : f(a * o)) +
+      row('', `<small>${a} × ${t}</small>`, hide === 1 ? q : f(a * t)) +
+      row('rule', '', hide === 2 ? q : f(a * b)) + '</table>';
   }
 
   const levels = [
@@ -75,32 +87,33 @@
       ]
     },
     /* 6 */ {
-      title: 'Divide It',
-      skill: '3- and 4-digit ÷ 1-digit, no remainder',
+      title: 'Tricky Zeros',
+      skill: 'Zeros in the middle and at the end: 3,005 × 7, 50 × 40',
       variants: [
-        () => { const d = R(3, 9), q = R(24, 199); return { prompt: `${f(d * q)} ÷ ${d} = ?`, answer: q, hint: `How many ${d}s fit into the hundreds? Then the tens, then the ones.`, explain: `${d} × ${q} = ${f(d * q)}, so ${f(d * q)} ÷ ${d} = ${q}.` }; },
-        () => { const d = R(4, 9), q = R(120, 899); return { prompt: `${f(d * q)} ÷ ${d} = ?`, answer: q, hint: 'Divide one place at a time, starting on the left.', explain: `${d} × ${q} = ${f(d * q)}.` }; },
-        () => { const d = R(3, 8), q = R(32, 145); return { prompt: `<b>${f(d * q)}</b> stickers are shared equally among <b>${d}</b> friends. How many does each get?`, answer: q, unit: 'stickers', hint: 'Sharing equally means divide.', explain: `${f(d * q)} ÷ ${d} = ${q} stickers each.` }; },
-        () => { const d = R(3, 9), q = R(40, 300); return { prompt: `? × ${d} = ${f(d * q)}`, answer: q, hint: 'A missing factor is found by dividing.', explain: `${f(d * q)} ÷ ${d} = ${q}.` }; }
+        () => { const a = R(2, 9) * 100 + R(1, 9), b = R(3, 9); return { prompt: `${a} × ${b} = ?`, answer: a * b, hint: `There are 0 tens in ${a}, so the tens place only gets what you carry.`, explain: `${a - a % 100} × ${b} = ${f((a - a % 100) * b)} and ${a % 10} × ${b} = ${(a % 10) * b}. Total ${f(a * b)}.` }; },
+        () => { const a = R(1, 9) * 1000 + R(1, 9), b = R(3, 9); return { prompt: `${f(a)} × ${b} = ?`, answer: a * b, hint: `Split ${f(a)} into ${f(a - a % 10)} + ${a % 10}.`, explain: `${f(a - a % 10)} × ${b} = ${f((a - a % 10) * b)}, ${a % 10} × ${b} = ${(a % 10) * b}. Total ${f(a * b)}.` }; },
+        () => { const a = pick([50, 500]), t = pick([2, 4, 6, 8]), b = t * 10, z = String(a).length; return { prompt: `${a} × ${b} = ?`, answer: a * b, hint: `5 × ${t} = ${5 * t}, which already ends in a 0. Keep that 0, then add the ${z} zeros from ${a} and ${b}.`, explain: `5 × ${t} = ${5 * t}. Add ${z} more zeros: ${f(a * b)}.` }; },
+        () => { const k = R(1, 9) * 1000 + R(1, 9) * 10, n = R(3, 8); return { prompt: `A truck carries <b>${f(k)}</b> apples. How many apples do <b>${n}</b> trucks carry?`, answer: k * n, unit: 'apples', hint: 'Be careful with the 0 in the hundreds place.', explain: `${f(k)} × ${n} = ${f(k * n)} apples.` }; }
       ]
     },
     /* 7 */ {
-      title: 'Remainders',
-      skill: 'Division that does not come out even',
+      title: 'Partial Products',
+      skill: 'Write 2-digit × 2-digit in columns, one line at a time',
       variants: [
-        () => { const d = R(3, 9), q = R(21, 189), r = R(1, d - 1), n = d * q + r; return { prompt: `${f(n)} ÷ ${d} = ? R ?<br>What is the <b>remainder</b>?`, answer: r, hint: `Find the biggest multiple of ${d} that is not more than ${f(n)}.`, explain: `${d} × ${q} = ${f(d * q)}. ${f(n)} − ${f(d * q)} = ${r}. So ${q} R ${r}.` }; },
-        () => { const d = R(3, 9), q = R(105, 899), r = R(1, d - 1), n = d * q + r; return { prompt: `${f(n)} ÷ ${d} = ? R ${r}<br>What is the <b>quotient</b> (the whole-number part)?`, answer: q, hint: 'Divide one place at a time. The remainder is what is left at the end.', explain: `${d} × ${q} = ${f(d * q)}, and ${f(d * q)} + ${r} = ${f(n)}. Quotient is ${q}.` }; },
-        () => { const d = R(4, 9), q = R(12, 60), r = R(1, d - 1); return mc({ prompt: `Which division has a remainder of <b>${r}</b>?`, hint: 'Check each one: divide and see what is left over.', explain: `${d * q + r} ÷ ${d} = ${q} R ${r}.` }, `${d * q + r} ÷ ${d}`, [`${d * q} ÷ ${d}`, `${d * q + r + 1 === d * (q + 1) ? d * q + r - 1 || d * q + 1 : d * q + r + 1} ÷ ${d}`, `${d * (q + 1)} ÷ ${d}`]); }
+        () => { const a = two(23, 89), b = two(21, 79), o = b % 10; return { prompt: `Here is <b>${a} × ${b}</b> worked in columns. What goes in the <b>?</b>${colWork(a, b, 0)}`, answer: a * o, hint: `The first line is ${a} × ${o} (the ones digit of ${b}).`, explain: `${a} × ${o} = ${f(a * o)}.` }; },
+        () => { const a = two(23, 89), b = two(21, 79), t = b - b % 10; return { prompt: `Here is <b>${a} × ${b}</b> worked in columns. What goes in the <b>?</b>${colWork(a, b, 1)}`, answer: a * t, hint: `The second line is ${a} × ${t} (the tens part of ${b}). It ends in 0.`, explain: `${a} × ${t} = ${f(a * t)}.` }; },
+        () => { const a = two(23, 89), b = two(21, 79); return { prompt: `Here is <b>${a} × ${b}</b> worked in columns. What is the <b>answer</b>?${colWork(a, b, 2)}`, answer: a * b, hint: 'Add the two lines.', explain: `${f(a * (b % 10))} + ${f(a * (b - b % 10))} = ${f(a * b)}.` }; },
+        () => { const a = two(23, 89), b = two(21, 79), o = b % 10, t = b - o; return mc({ prompt: `To work out <b>${a} × ${b}</b> in columns, which two lines do you add?`, hint: `Split ${b} into ${t} + ${o}.`, explain: `${a} × ${o} = ${f(a * o)} and ${a} × ${t} = ${f(a * t)}. Together ${f(a * b)}.` }, `${f(a * o)} and ${f(a * t)}`, [`${f(a * o)} and ${f(a * t / 10)}`, `${f(a * t)} and ${f(a * t)}`, `${f(a * o)} and ${f(a * (t + 10))}`]); }
       ]
     },
     /* 8 */ {
-      title: 'Leftovers',
-      skill: 'Decide what the remainder means',
+      title: 'Word Problems',
+      skill: 'Multiply to solve: times as many, totals, two steps',
       variants: [
-        () => { const seats = pick([24, 36, 40, 48]), buses = R(3, 8), extra = R(1, seats - 1), kids = seats * buses + extra; return { prompt: `<b>${f(kids)}</b> students go on a trip. Each bus holds <b>${seats}</b>. How many buses are needed so everyone goes?`, answer: buses + 1, unit: 'buses', hint: 'The leftover students still need a bus.', explain: `${f(kids)} ÷ ${seats} = ${buses} R ${extra}. The ${extra} extra students need one more bus: ${buses + 1}.` }; },
-        () => { const box = R(6, 9), full = R(25, 120), extra = R(1, box - 1), n = box * full + extra; return { prompt: `A bakery makes <b>${f(n)}</b> muffins. A box holds <b>${box}</b>. How many boxes can be <b>completely filled</b>?`, answer: full, unit: 'boxes', hint: 'Only full boxes count. Ignore the leftovers.', explain: `${f(n)} ÷ ${box} = ${full} R ${extra}. ${full} full boxes.` }; },
-        () => { const k = R(4, 8), each = R(15, 60), extra = R(1, k - 1), n = k * each + extra; return { prompt: `<b>${f(n)}</b> cards are shared equally among <b>${k}</b> players. How many cards are <b>left over</b>?`, answer: extra, unit: 'cards', hint: 'The answer is the remainder.', explain: `${f(n)} ÷ ${k} = ${each} R ${extra}. ${extra} left over.` }; },
-        () => { const len = pick([6, 7, 8, 9]), pieces = R(12, 40), extra = R(1, len - 1), rope = len * pieces + extra; return mc({ prompt: `A rope is <b>${rope} ft</b> long. Viraj cuts it into <b>${len} ft</b> pieces. What should he do with the remainder?`, hint: 'Can a piece shorter than the rest still count as a full piece?', explain: `${rope} ÷ ${len} = ${pieces} R ${extra}. He gets ${pieces} full pieces and ${extra} ft is left over.` }, `${pieces} pieces, ${extra} ft left over`, [`${pieces + 1} pieces`, `${pieces} pieces, ${len - extra} ft left over`, `${extra} piece${extra === 1 ? '' : 's'}`]); }
+        () => { const a = R(125, 480), k = R(3, 8); return { prompt: `Viraj's school has <b>${a}</b> students. A big school nearby has <b>${k} times as many</b>. How many students does the big school have?`, answer: a * k, unit: 'students', hint: `"${k} times as many" means multiply by ${k}.`, explain: `${a} × ${k} = ${f(a * k)} students.` }; },
+        () => { const ad = two(12, 28), ap = R(11, 18), kd = two(12, 34), kp = R(5, 9); return { prompt: `A class trip buys <b>${ad} adult tickets</b> at <b>$${ap}</b> and <b>${kd} kid tickets</b> at <b>$${kp}</b>. What is the total cost?`, answer: ad * ap + kd * kp, unit: 'dollars', hint: 'Multiply for each kind of ticket, then add.', explain: `${ad} × $${ap} = $${f(ad * ap)}. ${kd} × $${kp} = $${f(kd * kp)}. Total $${f(ad * ap + kd * kp)}.` }; },
+        () => { const s = R(3, 6), r = two(12, 24), c = two(14, 28); return { prompt: `A cinema has <b>${s} screens</b>. Each screen room has <b>${r} rows</b> of <b>${c} seats</b>. How many seats in all?`, answer: s * r * c, unit: 'seats', hint: 'Find the seats in one room first.', explain: `${r} × ${c} = ${f(r * c)} in one room. ${f(r * c)} × ${s} = ${f(s * r * c)}.` }; },
+        () => { const a = R(12, 24), b = R(14, 39), got = a * b, goal = Math.ceil(got / 500) * 500 + 500; return { prompt: `Viraj wants <b>${f(goal)} points</b>. He has <b>${a} cards</b> worth <b>${b} points</b> each. How many more points does he need?`, answer: goal - got, unit: 'points', hint: 'Multiply to find his points, then subtract.', explain: `${a} × ${b} = ${f(got)}. ${f(goal)} − ${f(got)} = ${f(goal - got)}.` }; }
       ]
     },
     /* 9 */ {
@@ -108,7 +121,7 @@
       skill: 'Round to check if an answer makes sense',
       variants: [
         () => { const a = R(312, 889), b = R(4, 9), est = Math.round(a / 100) * 100 * b; return mc({ prompt: `Which is the <b>best estimate</b> for ${a} × ${b}?`, hint: `Round ${a} to the nearest hundred first.`, explain: `${a} rounds to ${Math.round(a / 100) * 100}. ${Math.round(a / 100) * 100} × ${b} = ${f(est)}.` }, f(est), [f(est * 10), f(est / 10), f(Math.round(a / 100) * 100 + b)]); },
-        () => { const d = R(4, 9), q = R(310, 790), n = d * q; const ref = Math.round(q / 100) * 100; const ans = q > ref ? 'More than ' + ref : q < ref ? 'Less than ' + ref : 'Exactly ' + ref; return mc({ prompt: `Is ${f(n)} ÷ ${d} more or less than <b>${ref}</b>?`, hint: `Work out ${ref} × ${d} and compare it with ${f(n)}.`, explain: `${ref} × ${d} = ${f(ref * d)}. ${f(n)} is ${n > ref * d ? 'more' : n < ref * d ? 'less' : 'the same'}, so the answer is ${ans.toLowerCase()}. (It is ${q}.)` }, ans, ['More than ' + ref, 'Less than ' + ref, 'Exactly ' + ref]); },
+        () => { const a = two(21, 94), b = two(21, 94), ra = Math.round(a / 10) * 10, rb = Math.round(b / 10) * 10, est = ra * rb; return mc({ prompt: `Which is the <b>best estimate</b> for ${a} × ${b}?`, hint: `Round both numbers to the nearest ten: ${ra} × ${rb}.`, explain: `${a} rounds to ${ra} and ${b} rounds to ${rb}. ${ra} × ${rb} = ${f(est)}.` }, f(est), [f(est * 10), f(est / 10), f(ra + rb)]); },
         () => { const a = two(31, 89), b = two(21, 69), right = a * b; const wrong = pick([right + 10 * R(1, 9) * (Math.random() < 0.5 ? 1 : -1), a * (b - b % 10) + b % 10, right * 10]); const shown = Math.random() < 0.5 ? right : wrong; return mc({ prompt: `Dev says <b>${a} × ${b} = ${f(shown)}</b>. Is he right?`, hint: `Estimate: ${Math.round(a / 10) * 10} × ${Math.round(b / 10) * 10} = ${f(Math.round(a / 10) * 10 * Math.round(b / 10) * 10)}. Then check the ones digit too.`, explain: `${a} × ${b} = ${f(right)}. ${shown === right ? 'Dev is right.' : 'Dev is wrong.'}` }, shown === right ? 'Yes' : 'No', ['Yes', 'No']); }
       ]
     },
@@ -117,9 +130,9 @@
       skill: 'Grade 5 stretch: bigger numbers, multi-step',
       variants: [
         () => { const a = R(123, 489), b = two(12, 39); return { prompt: `${a} × ${b} = ?`, answer: a * b, hint: `Do ${a} × ${b - b % 10} and ${a} × ${b % 10}, then add.`, explain: `${a} × ${b - b % 10} = ${f(a * (b - b % 10))}, ${a} × ${b % 10} = ${f(a * (b % 10))}. Total ${f(a * b)}.` }; },
-        () => { const d = pick([12, 15, 20, 24, 25]), q = R(13, 48); return { prompt: `${f(d * q)} ÷ ${d} = ?`, answer: q, hint: `Try multiples of ${d}: ${d} × 10 = ${d * 10}, ${d} × 20 = ${d * 20}…`, explain: `${d} × ${q} = ${f(d * q)}.` }; },
+        () => { const a = R(1012, 2499), b = two(12, 29); return { prompt: `${f(a)} × ${b} = ?`, answer: a * b, hint: `Do ${f(a)} × ${b - b % 10} and ${f(a)} × ${b % 10}, then add.`, explain: `${f(a)} × ${b - b % 10} = ${f(a * (b - b % 10))}, ${f(a)} × ${b % 10} = ${f(a * (b % 10))}. Total ${f(a * b)}.` }; },
         () => { const n = two(14, 29), price = R(12, 19), pay = Math.ceil((n * price) / 100) * 100 + 100; return { prompt: `Viraj's class buys <b>${n} tickets</b> at <b>$${price}</b> each. They pay with <b>$${f(pay)}</b>. How much change do they get?`, answer: pay - n * price, unit: 'dollars', hint: 'Multiply first, then subtract.', explain: `${n} × $${price} = $${f(n * price)}. $${f(pay)} − $${f(n * price)} = $${f(pay - n * price)}.` }; },
-        () => { const packs = R(6, 9), per = R(24, 48), kids = R(4, 8); const tot = packs * per, each = Math.floor(tot / kids), left = tot % kids; return { prompt: `There are <b>${packs}</b> packs with <b>${per}</b> stickers in each. They are shared equally among <b>${kids}</b> kids. How many does each kid get?`, answer: each, unit: 'stickers', hint: 'Find the total first, then divide.', explain: `${packs} × ${per} = ${tot}. ${tot} ÷ ${kids} = ${each}${left ? ` R ${left}` : ''}. Each kid gets ${each}.` }; }
+        () => { const r = pick([12, 15, 16, 18]), c = pick([10, 12, 15, 20, 24]), b = two(12, 36); return { prompt: `A box of chocolates has <b>${r} rows</b> of <b>${c}</b>. How many chocolates are in <b>${b} boxes</b>?`, answer: r * c * b, unit: 'chocolates', hint: 'Find one box first, then multiply by the number of boxes.', explain: `${r} × ${c} = ${r * c} in one box. ${r * c} × ${b} = ${f(r * c * b)}.` }; }
       ]
     }
   ];
@@ -128,7 +141,7 @@
     id: 'multiply',
     area: 'nbt',
     name: 'Big Multiplication',
-    blurb: 'Multi-digit times, long division and remainders.',
+    blurb: 'Multi-digit times: tens, area model, 2-digit × 2-digit and more.',
     grade: 'Grade 4 → 5',
     icon: 'times',
     live: true,

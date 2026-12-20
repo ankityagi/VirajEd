@@ -394,3 +394,11 @@ a.btn.primary { color: #1b1300; }
 .coinstats dt { font: 700 .72rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .coinstats dd { margin: 2px 0 0; font: 800 1.6rem var(--display); font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .coinstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 2-digit × 2-digit worked in columns (Big Multiplication, Partial Products) */
+.dtable.cols th, .dtable.cols td { border: 0; padding: 3px 10px; text-align: right; background: none; }
+.dtable.cols th { color: var(--muted); font-family: var(--body); font-weight: 400; }
+.dtable.cols td { min-width: 72px; }
+.dtable.cols tr.rule td { border-top: 2px solid var(--ink, currentColor); }
+/* coins page: how to earn coins */
+.panel.rules ol { margin: 8px 0 8px 1.2em; padding: 0; display: flex; flex-direction: column; gap: 6px; }
